@@ -1,246 +1,123 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, Github, Twitter, Linkedin, Mail, Menu, X, Youtube } from 'lucide-react';
-import { SectionHeader } from './components/SectionHeader';
-import { StickyCard } from './components/StickyCard';
-import { VideoGallery } from './components/VideoGallery';
-import { MediaPage } from './pages/MediaPage';
-import { DesignPage } from './pages/DesignPage';
-import { ContactPage } from './pages/ContactPage';
-import { MediaBuyingPage } from './pages/MediaBuyingPage';
+import React, { useState } from 'react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, BookOpen, Camera, Disc3, Headphones, Menu, Mic2, PenLine, Play, Radio, Search, Sparkles, X } from 'lucide-react';
 
-export type ViewState = 'home' | 'media' | 'design' | 'contact' | 'media-buying';
+type Story = { category: string; title: string; dek: string; meta: string; image: string; tone: string };
+const stories: Story[] = [
+  { category: 'ART & CULTURE', title: 'The river is not a border. It is a memory.', dek: 'Following the artists, sounds and visual languages shaped along the Zambezi.', meta: 'FIELD NOTES · 8 MIN READ', image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85', tone: 'sand' },
+  { category: 'THE LAB', title: 'Can software help us sound more like ourselves?', dek: 'Building Own Words around a simple conviction: technology should make it easier to be yourself on the page.', meta: 'BUILDING IN PUBLIC · 6 MIN READ', image: 'https://images.unsplash.com/photo-1455390582262-044c423b5e16?auto=format&fit=crop&w=1200&q=85', tone: 'blue' },
+  { category: 'STUDIO FOCUS', title: 'A room, a notebook, and a better question.', dek: 'A new conversation format for people making interesting things in the world.', meta: 'COMING INTO FOCUS · SERIES 001', image: 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=1200&q=85', tone: 'rust' },
+];
+const nav = ['Journal', 'Art & Culture', 'The Tape', 'Studio Focus', 'The Lab'];
+const tapeItems = [
+  { no: '001', name: 'THE ZAMBEZI SESSIONS', note: 'Water, memory, movement', color: 'tape-orange' },
+  { no: '002', name: 'NOTES FROM THE UNDERGROUND', note: 'A listening diary in progress', color: 'tape-cream' },
+  { no: '003', name: 'THE ART OF GETTING LOST', note: 'Field recordings & fragments', color: 'tape-blue' },
+];
 
-const App: React.FC = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [currentView, setCurrentView] = useState<ViewState>('home');
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState('ALL');
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const filtered = filter === 'ALL' ? stories : stories.filter(s => s.category === filter);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navigateTo = (view: ViewState) => {
-    setCurrentView(view);
-    setIsMenuOpen(false);
-    window.scrollTo(0, 0);
+  const go = (id: string) => {
+    setMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const Navigation = () => (
-    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 px-6 py-4 md:px-12 md:py-8 ${scrolled || currentView !== 'home' ? 'bg-black/90 backdrop-blur-xl border-b border-white/10' : ''}`}>
-      <div className="max-w-[1600px] mx-auto flex justify-between items-center">
-        <button onClick={() => navigateTo('home')} className="flex items-center gap-4 group">
-          <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center transition-transform group-hover:rotate-45">
-            <div className="w-4 h-4 bg-black rounded-sm transform rotate-45" />
-          </div>
-          <span className="text-lg font-black tracking-tighter uppercase text-white">Disrupt Appeal</span>
-        </button>
-        
-        <div className="hidden md:flex items-center gap-10">
-          <a href="#work" onClick={(e) => { if(currentView !== 'home') { e.preventDefault(); navigateTo('home'); setTimeout(() => document.getElementById('work')?.scrollIntoView(), 100); } }} className="text-xs uppercase font-black tracking-widest text-zinc-400 hover:text-white transition-colors">Work</a>
-          <button onClick={() => navigateTo('media')} className={`text-xs uppercase font-black tracking-widest transition-colors ${currentView === 'media' ? 'text-red-500' : 'text-zinc-400 hover:text-white'}`}>Media</button>
-          <button onClick={() => navigateTo('design')} className={`text-xs uppercase font-black tracking-widest transition-colors ${currentView === 'design' ? 'text-[#FFF300]' : 'text-zinc-400 hover:text-white'}`}>Design</button>
-          <a href="#systems" onClick={(e) => { if(currentView !== 'home') { e.preventDefault(); navigateTo('home'); setTimeout(() => document.getElementById('systems')?.scrollIntoView(), 100); } }} className="text-xs uppercase font-black tracking-widest text-zinc-400 hover:text-white transition-colors">Systems</a>
-          
-          <button 
-            onClick={() => navigateTo(currentView === 'contact' ? 'home' : 'contact')} 
-            className="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] bg-white text-black border-2 border-white hover:bg-red-600 hover:border-red-600 hover:text-white transition-all shadow-xl flex items-center gap-2"
-          >
-            {currentView === 'contact' ? 'BACK TO HOME' : "LET'S TALK"}
-          </button>
-        </div>
-
-        <button className="md:hidden text-white" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-          {isMenuOpen ? <X /> : <Menu />}
-        </button>
-      </div>
-    </nav>
-  );
-
-  if (currentView === 'media') return <><Navigation /><MediaPage onBack={() => navigateTo('home')} /></>;
-  if (currentView === 'design') return <><Navigation /><DesignPage onBack={() => navigateTo('home')} /></>;
-  if (currentView === 'contact') return <><Navigation /><ContactPage onBack={() => navigateTo('home')} /></>;
-  if (currentView === 'media-buying') return <><Navigation /><MediaBuyingPage onBack={() => navigateTo('home')} /></>;
-
   return (
-    <div className="min-h-screen bg-black">
-      <Navigation />
+    <div className="site-shell">
+      <style>{styles}</style>
+      <div className="topline"><span>INDEPENDENT CREATIVE MEDIA & TECHNOLOGY</span><span>NAIROBI · EVERYWHERE</span></div>
+      <header className="header">
+        <a className="wordmark" href="#top" onClick={() => setMenuOpen(false)} aria-label="Disrupt Appeal home">
+          <span className="mark"><span /></span><span>DISRUPT<br/>APPEAL<span className="period">.</span></span>
+        </a>
+        <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
+          {nav.map((item, i) => <button key={item} onClick={() => go(['journal','art','tape','studio','lab'][i])}>{item}</button>)}
+          <button className="nav-support" onClick={() => go('support')}>Support the work <ArrowUpRight size={14}/></button>
+        </nav>
+        <button className="menu-toggle" aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
+      </header>
 
-      {isMenuOpen && (
-        <div className="fixed inset-0 z-[60] bg-black flex flex-col items-center justify-center gap-8 p-6 text-center animate-in fade-in duration-300">
-          <button onClick={() => setIsMenuOpen(false)} className="absolute top-8 right-8 text-white"><X size={32}/></button>
-          <a href="#work" onClick={() => setIsMenuOpen(false)} className="text-4xl font-black uppercase text-white">Work</a>
-          <button onClick={() => navigateTo('media')} className="text-4xl font-black uppercase text-red-600">Media</button>
-          <button onClick={() => navigateTo('design')} className="text-4xl font-black uppercase text-[#FFF300]">Design</button>
-          <a href="#systems" onClick={() => setIsMenuOpen(false)} className="text-4xl font-black uppercase text-white">Systems</a>
-          <button onClick={() => navigateTo('contact')} className="text-4xl font-black uppercase text-white hover:text-red-500 transition-colors">Contact</button>
-        </div>
-      )}
+      <main id="top">
+        <section className="hero">
+          <div className="hero-copy">
+            <div className="eyebrow"><span className="live-dot"/> A HOME FOR CURIOSITY <span className="eyebrow-line"/></div>
+            <h1>For what the horses consider play, <em>the monkeys consider business.</em></h1>
+            <p className="hero-dek">An independent home for journalism, art, culture and curious experiments. We follow ideas wherever they lead, then make something worth keeping.</p>
+            <div className="hero-actions">
+              <button className="button button-dark" onClick={() => go('journal')}>Explore the work <ArrowDownRight size={17}/></button>
+              <button className="text-link" onClick={() => go('about')}>What is Disrupt Appeal? <ArrowUpRight size={15}/></button>
+            </div>
+            <div className="hero-foot"><span>VOL. 01 — THE OPENING EDITION</span><span>SCROLL TO EXPLORE ↓</span></div>
+          </div>
+          <div className="hero-art">
+            <div className="hero-image" role="img" aria-label="Abstract landscape with a winding river">
+              <div className="image-grain"/>
+              <div className="hero-stamp">CURIOSITY<br/>IS A<br/><i>practice.</i></div>
+              <div className="hero-caption"><span>FIG. 001</span><span>THE WORLD IS THE REFERENCE.</span></div>
+            </div>
+            <div className="side-note">INDEPENDENT BY NATURE<br/>RESTLESS BY DESIGN</div>
+          </div>
+        </section>
 
-      <section className="relative min-h-screen flex flex-col justify-center px-6 md:px-12 bg-black pt-20">
-        <div className="max-w-[1600px] mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <div className="inline-block px-3 py-1 bg-red-600 text-[10px] font-black uppercase tracking-widest mb-6 rounded text-white">Attention Engineers</div>
-            <h1 className="text-6xl md:text-[140px] font-black leading-[0.85] tracking-tighter uppercase mb-8 text-white">
-              We Don't <br /><span className="text-red-600">Run Ads.</span><br />We Engineer<br />Attention.
-            </h1>
-            <p className="text-xl md:text-3xl font-medium text-zinc-400 max-w-xl leading-tight mb-10">Disrupt Appeal plans, launches, and optimizes paid media across platforms with one goal: outcomes.</p>
-            <div className="flex flex-wrap gap-4">
-              <a href="#work" className="group flex items-center gap-4 bg-white text-black px-8 py-4 rounded-full text-lg font-black uppercase tracking-tighter transition-all hover:bg-red-600 hover:text-white">
-                View Work <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
-              </a>
-              <button onClick={() => navigateTo('design')} className="flex items-center gap-4 border border-white/20 px-8 py-4 rounded-full text-lg font-black uppercase tracking-tighter text-white hover:bg-[#FFF300] hover:text-black transition-all">
-                The Portfolio <div className="w-6 h-6 bg-white rounded-sm rotate-45 group-hover:bg-black transition-colors" />
-              </button>
-            </div>
-          </div>
-          <div className="hidden lg:block relative h-[700px]">
-            <div className="absolute top-0 right-0 w-full h-full bg-[#FF0000] rounded-[40px] transform rotate-3 z-0 flex flex-col justify-end p-12 overflow-hidden group hover:rotate-0 transition-transform duration-700 shadow-2xl">
-               <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-black via-transparent to-transparent"></div>
-               </div>
-               <h2 className="text-[120px] font-black leading-none uppercase tracking-tighter text-black/90 select-none">DISRUPT<br/>APPEAL</h2>
-               <div className="mt-8 flex items-center justify-between text-black font-black uppercase tracking-widest text-xs">
-                 <span>EST. 2024</span>
-                 <div className="w-20 h-[1px] bg-black/50" />
-                 <span>STRATEGY & DESIGN</span>
-               </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute bottom-12 left-12 flex flex-col items-center gap-4 opacity-30">
-          <span className="text-[10px] uppercase font-black tracking-[0.3em] [writing-mode:vertical-lr] text-white">Scroll</span>
-          <div className="w-[1px] h-12 bg-white" />
-        </div>
-      </section>
+        <section className="ticker" aria-label="Areas of work"><div className="ticker-track">{Array.from({length:2}).map((_,i)=><span key={i}>JOURNALISM <b>✳</b> ART & CULTURE <b>✳</b> SOUND <b>✳</b> EXPERIMENTS <b>✳</b> TECHNOLOGY <b>✳</b> INDEPENDENT THOUGHT <b>✳</b></span>)}</div></section>
 
-      <section id="work" className="bg-black py-24 md:py-40 px-6 md:px-12 border-t border-white/5">
-        <div className="max-w-[1600px] mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
-            <SectionHeader label="The Work" title="Winning the Scroll." subtitle="A preview of the systems we build to turn attention into leverage." />
-            <div className="flex gap-4">
-              <button onClick={() => navigateTo('media')} className="flex items-center gap-4 text-xs font-black uppercase tracking-[0.3em] text-white hover:text-red-500 transition-colors pb-12 group">
-                Media Archive <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all"><Youtube size={16} /></div>
-              </button>
-              <button onClick={() => navigateTo('design')} className="flex items-center gap-4 text-xs font-black uppercase tracking-[0.3em] text-white hover:text-[#FFF300] transition-colors pb-12 group">
-                Design Folio <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[#FFF300] group-hover:text-black transition-all"><ArrowRight size={16} /></div>
-              </button>
-            </div>
-          </div>
-          <VideoGallery limit={3} />
-        </div>
-      </section>
+        <section className="section journal-section" id="journal">
+          <div className="section-top"><div><div className="eyebrow">01 / THE JOURNAL</div><h2>Ideas worth<br/><i>staying with.</i></h2></div><p className="section-intro">Reporting, essays, observations and visual investigations. Not content for content's sake. Work with a point of view, a source trail and somewhere to go.</p></div>
+          <div className="filter-row"><span>FROM THE DESK</span><div className="filters">{['ALL','ART & CULTURE','THE LAB','STUDIO FOCUS'].map(f=><button className={filter===f?'active':''} onClick={()=>setFilter(f)} key={f}>{f}</button>)}</div></div>
+          <div className="story-grid">{filtered.map((s,i)=><article className={'story-card story-'+i} key={s.title}><div className="story-image"><img src={s.image} alt="" loading="lazy"/><span className="image-index">0{i+1}</span></div><div className="story-meta"><span>{s.category}</span><span>{s.meta}</span></div><h3>{s.title}</h3><p>{s.dek}</p><button className="arrow-link" onClick={() => go('support')}>Follow this story <ArrowUpRight size={15}/></button></article>)}</div>
+          <div className="archive-link"><span>THE ARCHIVE IS JUST GETTING STARTED.</span><button onClick={() => go('tape')}>Explore the other rooms <ArrowRight size={16}/></button></div>
+        </section>
 
-      <section id="media" className="min-h-screen bg-[#FF0000] text-black py-24 md:py-40 px-6 md:px-12 flex items-center">
-        <div className="max-w-[1600px] mx-auto w-full">
-          <SectionHeader label="Paid Media" title="Machines for growth." subtitle="Ads are machines designed to scale what works and kill what doesn't. We engineer the engine." dark={true} />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-20">
-            <StickyCard onClick={() => navigateTo('media-buying')} title="Paid Social & Search Strategy" items={["Meta & Google Ads", "TikTok Growth", "LinkedIn B2B", "Vertical Video Strategy"]} colorClass="bg-black" textColorClass="text-white" />
-            <StickyCard onClick={() => navigateTo('media-buying')} title="Campaign Architecture" items={["Offer Engineering", "Sales Funnels", "Behavioral Retargeting", "Conversion Design"]} colorClass="bg-white" textColorClass="text-black" />
-            <StickyCard onClick={() => navigateTo('media-buying')} title="Budget & Scaling" items={["Performance Tracking", "Creative Testing", "Rapid Iteration", "Budget Optimization"]} colorClass="bg-zinc-900" textColorClass="text-white" />
+        <section className="art-section" id="art">
+          <div className="art-visual">
+            <div className="art-poster"><span className="poster-kicker">DISRUPT APPEAL FIELD NOTES / 001</span><div className="poster-orbit orbit-one"/><div className="poster-orbit orbit-two"/><div className="poster-sun"/><div className="poster-type">THE<br/><i>RIVER</i><br/>REMEMBERS.</div><span className="poster-bottom">ART · PLACE · MEMORY · MOVEMENT</span></div>
           </div>
-        </div>
-      </section>
+          <div className="art-copy"><div className="eyebrow">02 / ART & CULTURE</div><h2>Look closer.<br/><i>Make meaning.</i></h2><p>We collect references from the world, discover artists, follow cultural signals and turn inspiration into original visual work. Sometimes it's an essay. Sometimes it's a poster. Sometimes it's a whole new direction.</p><p className="small-note">The reference is a beginning, not the finished work. Artists and sources are credited. Interpretation is our own.</p><button className="button button-light" onClick={() => go('tape')}>Enter the visual archive <ArrowUpRight size={16}/></button></div>
+        </section>
 
-      <section id="design" className="min-h-screen bg-black py-24 md:py-40 px-6 md:px-12 flex items-center relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-[#FFF300] opacity-10 blur-[100px] pointer-events-none" />
-        <div className="max-w-[1600px] mx-auto w-full grid grid-cols-1 lg:grid-cols-5 gap-20">
-          <div className="lg:col-span-3">
-            <SectionHeader label="Creative Systems" title="Building Worlds." subtitle="Multimedia systems that blend design, film, and 3D into a single narrative language." />
-            <div className="space-y-12 mt-16">
-              <div className="group cursor-pointer" onClick={() => navigateTo('design')}>
-                <div className="flex justify-between items-end border-b border-white/20 pb-8 group-hover:border-[#FFF300] transition-colors">
-                  <h3 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Film & Video</h3>
-                  <span className="text-sm font-black text-[#FFF300] hidden md:block">01</span>
-                </div>
-                <p className="mt-4 text-zinc-500 font-medium group-hover:text-white transition-colors">Short-form social to high-production long-form storytelling.</p>
-              </div>
-              <div className="group cursor-pointer" onClick={() => navigateTo('design')}>
-                <div className="flex justify-between items-end border-b border-white/20 pb-8 group-hover:border-[#FFF300] transition-colors">
-                  <h3 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Motion & 3D</h3>
-                  <span className="text-sm font-black text-[#FFF300] hidden md:block">02</span>
-                </div>
-                <p className="mt-4 text-zinc-500 font-medium group-hover:text-white transition-colors">Immersive visuals designed to hold attention across any surface.</p>
-              </div>
-              <div className="group cursor-pointer" onClick={() => navigateTo('design')}>
-                <div className="flex justify-between items-end border-b border-white/20 pb-8 group-hover:border-[#FFF300] transition-colors">
-                  <h3 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">Brand Systems</h3>
-                  <span className="text-sm font-black text-[#FFF300] hidden md:block">03</span>
-                </div>
-                <p className="mt-4 text-zinc-500 font-medium group-hover:text-white transition-colors">Complete visual identities that drive desire and recognition.</p>
-              </div>
-            </div>
-          </div>
-          <div className="lg:col-span-2 flex flex-col gap-6">
-            <div onClick={() => navigateTo('design')} className="aspect-[3/4] cursor-pointer bg-[#FFF300] rounded-[40px] p-12 flex flex-col justify-between group overflow-hidden relative shadow-2xl transition-transform hover:scale-[1.02]">
-               <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity" />
-               <h4 className="text-5xl font-black text-black leading-none tracking-tighter">DESIGN<br/>IS THE<br/>INTERFACE</h4>
-               <div className="flex items-center gap-4 text-black">
-                  <div className="w-16 h-16 rounded-full border-2 border-black flex items-center justify-center group-hover:bg-black group-hover:text-[#FFF300] transition-all">
-                    <ArrowRight className="w-8 h-8 transform -rotate-45" />
-                  </div>
-                  <span className="font-black uppercase tracking-widest text-xs">View Portfolio</span>
-               </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        <section className="tape-section section" id="tape">
+          <div className="section-top tape-heading"><div><div className="eyebrow">03 / THE TAPE</div><h2>Not everything<br/>needs a <i>category.</i></h2></div><p className="section-intro">A recurring creative release for sound, images, notes, influences and things that don't sit still. Part mixtape, part art object, part listening diary.</p></div>
+          <div className="tape-grid">{tapeItems.map((t,i)=><article className="tape-card" key={t.no}><div className={'cassette '+t.color}><div className="cassette-label"><span>DISRUPT APPEAL</span><strong>{t.name}</strong><small>{t.note}</small><b>TAPE {t.no}</b></div><div className="cassette-window"><span/><span/></div><div className="cassette-holes"><i/><i/><i/><i/><i/></div></div><div className="tape-card-foot"><span>DA TAPE — {t.no}</span><span>{i===0?'IN DEVELOPMENT':'COMING LATER'}</span></div></article>)}</div>
+          <div className="tape-note"><Disc3 size={22}/><span>THE TAPE IS A FORMAT, NOT A GENRE. EVERY RELEASE STARTS WITH A CURIOSITY.</span></div>
+        </section>
 
-      <section id="systems" className="min-h-screen bg-[#15803d] text-white py-24 md:py-40 px-6 md:px-12 flex items-center">
-        <div className="max-w-[1600px] mx-auto w-full">
-           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-end">
-              <div><SectionHeader label="Infrastructure" title="Software as Leverage." subtitle="From creative tools to revenue engines, we turn ideas into living software." /></div>
-              <div className="flex flex-wrap gap-4 lg:justify-end mb-12">
-                 {['React', 'TypeScript', 'Rust', 'Python', 'OpenAI'].map(tech => <span key={tech} className="px-6 py-2 border border-white/30 rounded-full font-black text-sm uppercase tracking-widest bg-white/10 backdrop-blur">{tech}</span>)}
-              </div>
-           </div>
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-              <div className="p-10 bg-black rounded-[40px] border border-white/10 hover:border-white/30 transition-all flex flex-col gap-6 shadow-2xl">
-                <h4 className="text-3xl font-black uppercase tracking-tighter text-white">AI Workflows</h4>
-                <p className="text-zinc-400 font-medium text-lg leading-tight">Internal tools that automate, analyze, and evolve your creative output.</p>
-              </div>
-              <div className="p-10 bg-black rounded-[40px] border border-white/10 hover:border-white/30 transition-all flex flex-col gap-6 shadow-2xl">
-                <h4 className="text-3xl font-black uppercase tracking-tighter text-white">Performance Backends</h4>
-                <p className="text-zinc-400 font-medium text-lg leading-tight">Rust and Python systems built for mission-critical reliability and scale.</p>
-              </div>
-              <div className="p-10 bg-black rounded-[40px] border border-white/10 hover:border-white/30 transition-all flex flex-col gap-6 shadow-2xl">
-                <h4 className="text-3xl font-black uppercase tracking-tighter text-white">Revenue Engines</h4>
-                <p className="text-zinc-400 font-medium text-lg leading-tight">Code is the leverage. We build custom apps that drive real business growth.</p>
-              </div>
-           </div>
-        </div>
-      </section>
+        <section className="studio-section" id="studio">
+          <div className="studio-photo"><img src="https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=1400&q=85" alt="A live music and conversation space" loading="lazy"/><div className="play-button"><Play fill="currentColor" size={22}/></div><span className="photo-tag">STUDIO FOCUS / FORMAT 001</span></div>
+          <div className="studio-copy"><div className="eyebrow">04 / STUDIO FOCUS</div><h2>Good questions.<br/><i>Real conversations.</i></h2><p>A room for artists, builders, thinkers and people doing the work. Pen on paper, cameras rolling, no rush to sound impressive.</p><div className="studio-spec"><span><Mic2 size={17}/> CONVERSATIONS</span><span><Camera size={17}/> FILM & PHOTOGRAPHY</span><span><BookOpen size={17}/> TRANSCRIPTS & NOTES</span></div><button className="button button-dark" onClick={() => go('support')}>Follow the first session <ArrowUpRight size={16}/></button></div>
+        </section>
 
-      <footer id="contact" className="bg-black text-white pt-40 pb-20 px-6 md:px-12 border-t border-white/5">
-        <div className="max-w-[1600px] mx-auto">
-          <div className="text-center mb-40 group cursor-pointer" onClick={() => navigateTo('contact')}>
-            <h2 className="text-6xl md:text-[160px] font-black leading-[0.8] uppercase tracking-tighter transition-all group-hover:text-red-600">
-              Thanks for<br />your attention.<br />Lets Talk
-            </h2>
-            <div className="mt-20 flex justify-center">
-              <div className="w-32 h-32 md:w-48 md:h-48 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform shadow-[0_0_50px_rgba(255,255,255,0.1)]">
-                <ArrowRight className="w-16 h-16 md:w-24 md:h-24 transform -rotate-45" />
-              </div>
-            </div>
+        <section className="lab-section section" id="lab">
+          <div className="lab-head"><div><div className="eyebrow">05 / THE LAB</div><h2>Build things that<br/><i>make us more human.</i></h2></div><p>Experiments in creative technology. Small tools, ambitious ideas, honest build logs. The Lab is where curiosity becomes something you can use.</p></div>
+          <div className="product-feature">
+            <div className="product-art"><div className="sound-wave">{Array.from({length:34}).map((_,i)=><span key={i} style={{height:(12+Math.abs(Math.sin(i*1.7))*66)+'%'}}/>)}</div><div className="product-logo">own<br/><i>words.</i></div><span className="product-edition">A DISRUPT APPEAL PRODUCT</span></div>
+            <div className="product-copy"><div className="product-status"><span className="live-dot"/> IN DEVELOPMENT</div><h3>Own Words</h3><div className="product-tagline">Your thoughts. Your words. Your work.</div><p>A voice-first writing and reading companion that helps you get your thoughts onto the page and written information into your ears. Speak naturally. Read effortlessly. Stay yourself.</p><div className="product-points"><span><AudioLines size={16}/> Voice-first writing</span><span><Headphones size={16}/> Listen to the web</span><span><Sparkles size={16}/> AI where it helps</span></div><a className="arrow-link" href="https://github.com/DisruptAppealLab/OwnWordsByDisruptAppealWebsite" target="_blank" rel="noreferrer">Explore the build <ArrowUpRight size={15}/></a></div>
           </div>
-          <div className="flex flex-col md:flex-row justify-between items-center pt-12 border-t border-white/10 gap-8">
-            <div className="flex items-center gap-4"><div className="w-6 h-6 bg-white rounded-full" /><span className="text-sm font-black uppercase tracking-widest">Disrupt Appeal &copy; 2024</span></div>
-            <div className="flex gap-8">
-              <a href="https://twitter.com/DisruptAppeal" target="_blank" className="opacity-60 hover:opacity-100 transition-all hover:text-white"><Twitter className="w-6 h-6" /></a>
-              <a href="https://linkedin.com/company/disruptappeal" target="_blank" className="opacity-60 hover:opacity-100 transition-all hover:text-white"><Linkedin className="w-6 h-6" /></a>
-              <a href="https://github.com/disruptappeal" target="_blank" className="opacity-60 hover:opacity-100 transition-all hover:text-white"><Github className="w-6 h-6" /></a>
-              <a href="https://www.youtube.com/@DisruptAppeal" target="_blank" className="opacity-60 hover:opacity-100 transition-all hover:text-red-600"><Youtube className="w-6 h-6" /></a>
-              <button onClick={() => navigateTo('contact')} className="opacity-60 hover:opacity-100 transition-all hover:text-white"><Mail className="w-6 h-6" /></button>
-            </div>
-            <div className="text-xs font-black uppercase tracking-widest opacity-40">Built with Intent</div>
-          </div>
-        </div>
-      </footer>
+          <div className="lab-bottom"><div><span className="eyebrow">THE WORK IN PROGRESS</span><h3>Make it. Test it.<br/><i>Learn in public.</i></h3></div><p>We share the process: what we're building, what breaks, what people teach us and what comes next. The Lab is open by default.</p><button className="text-link" onClick={() => go('newsletter')}>Get the Lab Notes <ArrowUpRight size={15}/></button></div>
+        </section>
+
+        <section className="about-section" id="about"><div className="about-mark">DA<span>✳</span></div><div><div className="eyebrow">A NOTE ON THE NAME</div><h2>For what the horses consider play, the monkeys consider business.</h2><p>Disrupt Appeal is an independent creative practice exploring what happens when journalism, art, culture and technology share a workspace. We are interested in the things people overlook, the ideas that travel and the work that makes someone look twice.</p><p>Based in Nairobi. Curious about everywhere.</p></div></section>
+
+        <section className="support-section" id="support">
+          <div className="support-inner"><div className="eyebrow">KEEP THE EXPERIMENT ALIVE</div><h2>Good work needs<br/><i>room to happen.</i></h2><p>We're building this in public, one curious project at a time. Follow along, share the work, introduce us to someone interesting or help fund the next experiment when you're ready.</p><div className="support-actions"><a className="button button-light" href="mailto:disruptappeal@gmail.com?subject=Support%20Disrupt%20Appeal">Support / collaborate <ArrowUpRight size={16}/></a><a className="support-text" href="https://www.instagram.com/disruptappeal/" target="_blank" rel="noreferrer">Follow the journey on Instagram <ArrowUpRight size={14}/></a></div><div className="support-foot"><span>NO PAYWALL. NO PRETENDING. JUST THE WORK.</span><span>INDEPENDENT SINCE THE BEGINNING.</span></div></div>
+        </section>
+
+        <section className="newsletter-section section" id="newsletter"><div><div className="eyebrow">A LETTER FROM THE LAB</div><h2>Curiosity, <i>occasionally.</i></h2><p>Notes on what we're making, finding, reading, listening to and thinking about. No content treadmill. Just a good letter when there's something worth sharing.</p></div><form className="newsletter-form" onSubmit={e=>{e.preventDefault();setSubmitted(true);}}><label htmlFor="email">YOUR EMAIL ADDRESS</label><div className="email-row"><input id="email" type="email" required placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)}/><button type="submit" aria-label="Submit email"><ArrowRight/></button></div><small>{submitted?'Thanks. Newsletter signup will be connected to Substack before launch.':'This first draft is a preview. Email collection is not connected yet.'}</small></form></section>
+      </main>
+
+      <footer className="footer"><a className="wordmark footer-wordmark" href="#top"><span className="mark"><span/></span><span>DISRUPT<br/>APPEAL<span className="period">.</span></span></a><div className="footer-center">A HOME FOR CURIOSITY.<br/><span>NAIROBI · EVERYWHERE</span></div><div className="footer-links"><a href="https://x.com/DisruptAppeal" target="_blank" rel="noreferrer">X <ArrowUpRight size={12}/></a><a href="https://www.instagram.com/disruptappeal/" target="_blank" rel="noreferrer">INSTAGRAM <ArrowUpRight size={12}/></a><a href="mailto:disruptappeal@gmail.com">EMAIL <ArrowUpRight size={12}/></a></div><div className="copyright">© 2026 DISRUPT APPEAL. MADE WITH CURIOSITY.</div></footer>
     </div>
   );
-};
+}
 
+const styles = `
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+:root{--paper:#f0eee8;--ink:#171816;--muted:#73746e;--line:#d3d0c7;--orange:#e45d31;--blue:#b9cbd0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}button,a,input{font:inherit}button{cursor:pointer}.site-shell{overflow:hidden}.topline{height:30px;background:#191a18;color:#b8b7ae;display:flex;justify-content:space-between;align-items:center;padding:0 5.2%;font:9px 'DM Mono',monospace;letter-spacing:.12em}.header{height:88px;padding:0 5.2%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:20;background:var(--paper)}.wordmark{display:flex;gap:11px;align-items:center;text-decoration:none;color:var(--ink);font-size:15px;font-weight:700;line-height:.88;letter-spacing:-.07em}.period{color:var(--orange)}.mark{width:31px;height:31px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center}.mark span{width:12px;height:12px;background:var(--orange);border-radius:50%;position:relative}.mark span:after{content:'';position:absolute;width:23px;height:2px;background:var(--ink);left:-7px;top:5px;transform:rotate(-45deg)}.nav{display:flex;align-items:center;gap:clamp(15px,2.4vw,36px)}.nav button,.filters button{border:0;background:none;color:#4c4e48;font-size:11px;font-weight:600}.nav button:hover,.filters button:hover{color:var(--orange)}.nav .nav-support{display:flex;align-items:center;gap:7px;background:var(--ink);color:white;padding:12px 16px;border-radius:2px}.nav .nav-support:hover{background:var(--orange);color:white}.menu-toggle{display:none;border:0;background:none}.hero{padding:75px 8.2% 65px;display:grid;grid-template-columns:1.05fr .95fr;gap:7%;min-height:620px;align-items:center}.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.14em;color:#6c6e66;display:flex;align-items:center;gap:10px}.live-dot{width:7px;height:7px;background:var(--orange);border-radius:50%;display:inline-block}.eyebrow-line{width:35px;height:1px;background:var(--orange)}h1,h2,h3,p{margin-top:0}.hero h1{font-size:clamp(45px,6.1vw,88px);line-height:.98;letter-spacing:-.075em;font-weight:600;margin:30px 0 24px;max-width:760px}.hero h1 em,h2 i,.product-logo i,.lab-bottom h3 i{font-family:'Playfair Display',serif;font-weight:500}.hero-dek{font-size:16px;line-height:1.7;color:#5c5e57;max-width:500px}.hero-actions{display:flex;align-items:center;gap:25px;margin-top:32px}.button{border:0;padding:15px 19px;display:inline-flex;gap:25px;align-items:center;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.02em}.button-dark{background:var(--ink);color:white}.button-dark:hover{background:var(--orange)}.button-light{background:var(--paper);color:var(--ink)}.button-light:hover{background:white}.text-link,.arrow-link{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-size:11px;font-weight:700;text-decoration:none}.text-link:hover,.arrow-link:hover{color:var(--orange)}.hero-foot{display:flex;justify-content:space-between;margin-top:65px;font:9px 'DM Mono',monospace;letter-spacing:.09em;color:#85867e}.hero-art{position:relative;padding:10px 14px 10px 0}.hero-image{height:465px;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(30,44,39,.05),rgba(17,27,25,.3)),url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1400&q=90') center/cover}.hero-image:after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,transparent 40%,rgba(13,24,23,.25))}.image-grain{position:absolute;inset:0;z-index:1;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E")}.hero-stamp{position:absolute;z-index:2;top:12%;left:9%;font-size:clamp(38px,5vw,68px);font-weight:700;line-height:.84;letter-spacing:-.08em;color:#f4eee0;text-shadow:0 2px 20px #1c2822}.hero-stamp i{font-family:'Playfair Display';font-weight:500}.hero-caption{position:absolute;z-index:2;bottom:18px;left:20px;right:20px;display:flex;justify-content:space-between;color:white;font:9px 'DM Mono';letter-spacing:.1em}.side-note{position:absolute;right:-24px;top:40%;writing-mode:vertical-rl;font:9px 'DM Mono';letter-spacing:.15em;color:#77796f}.ticker{background:var(--orange);color:#1b1b18;overflow:hidden;padding:15px 0;white-space:nowrap}.ticker-track{display:flex;width:max-content;animation:marquee 34s linear infinite}.ticker-track span{font:11px 'DM Mono';letter-spacing:.13em;padding-right:30px}.ticker-track b{padding:0 22px;font-size:15px}@keyframes marquee{to{transform:translateX(-50%)}}.section{padding:105px 8.2%}.journal-section{background:#e7e5de}.section-top{display:flex;justify-content:space-between;align-items:end;gap:40px}.section h2,.art-copy h2,.studio-copy h2,.lab-head h2,.support-inner h2{font-size:clamp(42px,5.2vw,70px);line-height:.98;letter-spacing:-.07em;font-weight:600;margin:22px 0 0}.section-intro{max-width:390px;color:#62645d;line-height:1.75;font-size:14px;margin:0 0 4px}.filter-row{margin-top:65px;border-top:1px solid #c9c7bf;border-bottom:1px solid #c9c7bf;padding:14px 0;display:flex;justify-content:space-between;align-items:center;font:9px 'DM Mono';letter-spacing:.1em;color:#74766f}.filters{display:flex;gap:22px}.filters button{font:9px 'DM Mono';letter-spacing:.06em;padding:5px 0}.filters button.active{color:var(--orange);border-bottom:1px solid var(--orange)}.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:30px}.story-card{min-width:0}.story-image{height:250px;position:relative;overflow:hidden;background:#d3d0c7}.story-image img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.75);transition:transform .7s}.story-card:hover .story-image img{transform:scale(1.04)}.image-index{position:absolute;top:12px;left:12px;background:var(--paper);padding:7px 9px;font:9px 'DM Mono'}.story-meta{display:flex;justify-content:space-between;gap:10px;margin:18px 0 13px;font:8px 'DM Mono';letter-spacing:.08em;color:#777970}.story-meta span:first-child{color:var(--orange)}.story-card h3{font-size:25px;line-height:1.08;letter-spacing:-.045em;margin-bottom:12px;max-width:340px}.story-card p{font-size:13px;color:#66675f;line-height:1.65;min-height:64px}.arrow-link{font-size:10px;border-bottom:1px solid #bcbab2;padding-bottom:7px}.archive-link{margin-top:55px;padding-top:18px;border-top:1px solid #c9c7bf;display:flex;justify-content:space-between;align-items:center;font:9px 'DM Mono';letter-spacing:.1em;color:#777970}.archive-link button{display:flex;align-items:center;gap:12px;border:0;background:none;font-size:11px;font-weight:700}.art-section{background:#20231f;color:var(--paper);display:grid;grid-template-columns:1fr 1fr;min-height:620px}.art-visual{padding:75px 8% 75px 16%;display:grid;place-items:center;background:#292d27}.art-poster{width:min(100%,440px);aspect-ratio:4/5;background:#d65d39;position:relative;overflow:hidden;color:#1d211c;padding:25px;box-shadow:18px 18px 0 rgba(0,0,0,.16)}.poster-kicker,.poster-bottom{position:absolute;z-index:3;left:25px;font:8px 'DM Mono';letter-spacing:.12em}.poster-kicker{top:25px}.poster-bottom{bottom:25px}.poster-orbit{position:absolute;border:1px solid rgba(28,33,27,.5);border-radius:50%;width:115%;height:52%;left:-8%;top:24%;transform:rotate(-35deg)}.orbit-two{transform:rotate(35deg);width:95%;left:3%;top:28%}.poster-sun{position:absolute;width:170px;height:170px;border-radius:50%;background:#e8c77f;right:-20px;top:22%;mix-blend-mode:screen}.poster-type{position:absolute;z-index:2;top:32%;left:8%;font-size:clamp(54px,7vw,90px);font-weight:700;line-height:.76;letter-spacing:-.1em}.poster-type i{font-family:'Playfair Display';font-weight:500}.art-copy{padding:110px 14% 90px 12%;align-self:center}.art-copy .eyebrow,.studio-copy .eyebrow{color:#b4b5aa}.art-copy h2{font-size:clamp(45px,5.5vw,72px)}.art-copy p,.studio-copy p{color:#c2c3b9;font-size:14px;line-height:1.8;margin:30px 0 0;max-width:460px}.art-copy .small-note{font-size:11px;color:#93968b;margin-top:15px}.art-copy .button{margin-top:32px}.tape-section{background:var(--paper)}.tape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:65px}.tape-card{min-width:0}.cassette{aspect-ratio:1.3/1;padding:17px;position:relative;box-shadow:0 12px 28px rgba(0,0,0,.12);transform:rotate(-2deg);transition:transform .3s}.tape-card:nth-child(2) .cassette{transform:rotate(2deg)}.tape-card:nth-child(3) .cassette{transform:rotate(-1deg)}.tape-card:hover .cassette{transform:rotate(0) translateY(-5px)}.tape-orange{background:#df6b42}.tape-cream{background:#d9d0b9}.tape-blue{background:#9fb9bf}.cassette-label{position:absolute;top:13%;left:13%;right:13%;height:48%;background:rgba(244,239,225,.9);padding:10px 12px;display:flex;flex-direction:column;color:#222}.cassette-label span{font:7px 'DM Mono';letter-spacing:.12em}.cassette-label strong{font-size:clamp(12px,1.7vw,20px);line-height:.95;letter-spacing:-.05em;margin-top:12px;max-width:190px}.cassette-label small{font-size:8px;margin-top:6px}.cassette-label b{font:7px 'DM Mono';margin-top:auto}.cassette-window{position:absolute;bottom:12%;left:25%;right:25%;height:21%;border:7px solid rgba(35,35,31,.75);border-radius:40px;display:flex;align-items:center;justify-content:space-around}.cassette-window span{width:30px;height:30px;border-radius:50%;border:5px solid rgba(35,35,31,.8);background:transparent}.cassette-holes{position:absolute;bottom:5%;left:18%;right:18%;display:flex;justify-content:space-between}.cassette-holes i{width:4px;height:4px;background:#292a25;border-radius:50%}.tape-card-foot{display:flex;justify-content:space-between;margin-top:24px;font:8px 'DM Mono';letter-spacing:.09em;color:#777970}.tape-card-foot span:last-child{color:var(--orange)}.tape-note{margin-top:65px;border-top:1px solid var(--line);padding-top:20px;display:flex;align-items:center;gap:14px;color:#777970;font:9px 'DM Mono';letter-spacing:.1em}.tape-note svg{color:var(--orange)}.studio-section{background:#d9d7cf;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:8%;padding:80px 8.2%}.studio-photo{height:440px;position:relative;overflow:hidden;background:#272a25}.studio-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.55)}.play-button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center}.photo-tag{position:absolute;bottom:17px;left:17px;color:white;font:9px 'DM Mono';letter-spacing:.1em}.studio-copy h2{font-size:clamp(40px,4.7vw,65px)}.studio-copy p{color:#62645d}.studio-spec{display:flex;flex-direction:column;gap:13px;margin:27px 0;color:#54564f;font:9px 'DM Mono';letter-spacing:.06em}.studio-spec span{display:flex;align-items:center;gap:10px}.studio-spec svg{color:var(--orange)}.lab-section{background:#e8e6df}.lab-head{display:flex;justify-content:space-between;align-items:end;gap:40px}.lab-head>p{max-width:380px;color:#64665e;line-height:1.75;font-size:14px;margin:0 0 4px}.product-feature{margin-top:60px;background:#20231f;color:var(--paper);display:grid;grid-template-columns:1fr 1fr;min-height:360px}.product-art{position:relative;min-height:360px;background:#c8d6d6;color:#1b2423;display:flex;align-items:center;justify-content:center;overflow:hidden}.product-logo{font-size:clamp(65px,9vw,115px);font-weight:700;line-height:.65;letter-spacing:-.1em;z-index:2}.product-logo i{font-size:.9em}.sound-wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-evenly;opacity:.35;gap:4px}.sound-wave span{width:3px;background:#263635;border-radius:8px}.product-edition{position:absolute;bottom:17px;left:20px;font:8px 'DM Mono';letter-spacing:.1em}.product-copy{padding:55px 9%;align-self:center}.product-status{font:9px 'DM Mono';letter-spacing:.12em;color:#d6a17f;display:flex;align-items:center;gap:9px}.product-status .live-dot{background:#d6a17f}.product-copy h3{font-size:42px;letter-spacing:-.06em;margin:20px 0 3px}.product-tagline{font-family:'Playfair Display';font-style:italic;font-size:19px;color:#d7d5c9}.product-copy p{color:#bfc1b6;font-size:13px;line-height:1.75;margin:20px 0}.product-points{display:flex;flex-wrap:wrap;gap:15px;margin:20px 0 28px}.product-points span{display:flex;align-items:center;gap:7px;font:8px 'DM Mono';color:#d0d1c7}.product-points svg{color:#d68b6c}.product-copy .arrow-link{color:var(--paper);border-color:#60635a}.lab-bottom{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:35px;margin-top:70px;border-top:1px solid #c9c7bf;padding-top:30px}.lab-bottom h3{font-size:35px;line-height:1;letter-spacing:-.06em;margin:13px 0 0}.lab-bottom>p{max-width:330px;color:#686a62;font-size:13px;line-height:1.7;margin:0}.about-section{background:#b9cbd0;padding:85px 12%;display:grid;grid-template-columns:.35fr 1fr;gap:8%;align-items:center}.about-mark{font-size:74px;font-weight:700;letter-spacing:-.13em;position:relative}.about-mark span{font-size:22px;color:var(--orange);vertical-align:top;margin-left:8px}.about-section h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.06em;max-width:760px;margin:20px 0}.about-section p{max-width:700px;color:#4f5b5c;line-height:1.75;font-size:13px}.support-section{background:#d75f3b;color:#1c211d;padding:95px 8.2%}.support-inner{max-width:1000px;margin:auto}.support-inner .eyebrow{color:#512f24}.support-inner h2{font-size:clamp(55px,8vw,105px);margin:25px 0}.support-inner p{max-width:530px;font-size:15px;line-height:1.75;color:#3c342e}.support-actions{display:flex;align-items:center;gap:25px;margin-top:30px}.support-text{font-size:10px;font-weight:700;color:#241f1b;text-decoration:none;border-bottom:1px solid rgba(0,0,0,.4);padding-bottom:5px}.support-foot{border-top:1px solid rgba(0,0,0,.25);margin-top:80px;padding-top:15px;display:flex;justify-content:space-between;font:8px 'DM Mono';letter-spacing:.1em}.newsletter-section{display:grid;grid-template-columns:1fr .8fr;gap:10%;align-items:center;background:#f0eee8}.newsletter-section h2{font-size:clamp(40px,5vw,64px);margin:20px 0}.newsletter-section p{color:#676961;line-height:1.75;font-size:13px;max-width:470px}.newsletter-form label{display:block;font:9px 'DM Mono';letter-spacing:.1em;color:#73746e;margin-bottom:10px}.email-row{display:flex;border-bottom:1px solid var(--ink)}.email-row input{flex:1;min-width:0;border:0;background:transparent;padding:14px 0;outline:0;font-size:14px}.email-row button{border:0;background:transparent;padding:10px}.newsletter-form small{display:block;color:#85867e;font-size:10px;margin-top:12px;line-height:1.5}.footer{background:#1d201c;color:var(--paper);padding:35px 5.2% 20px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:20px}.footer-wordmark{color:var(--paper)}.footer-wordmark .mark{border-color:var(--paper)}.footer-wordmark .mark span:after{background:var(--paper)}.footer-center{text-align:center;font:9px 'DM Mono';letter-spacing:.1em;line-height:1.8}.footer-center span{color:#92958a}.footer-links{display:flex;justify-content:flex-end;gap:17px}.footer-links a{color:#c4c5bb;text-decoration:none;font:8px 'DM Mono';letter-spacing:.08em;display:flex;align-items:center}.copyright{grid-column:1/-1;border-top:1px solid #3a3d36;padding-top:15px;margin-top:18px;color:#777a70;font:8px 'DM Mono';letter-spacing:.1em}
+@media(max-width:900px){.hero{padding:65px 6%;grid-template-columns:1fr;gap:40px}.hero-art{max-width:620px;width:100%;margin:auto}.hero-image{height:420px}.section,.studio-section{padding:80px 6%}.art-section{grid-template-columns:1fr}.art-visual{padding:65px 10%}.art-poster{max-width:390px}.art-copy{padding:65px 10% 80px}.studio-section{grid-template-columns:1fr;gap:40px}.studio-photo{height:390px}.lab-bottom{grid-template-columns:1fr 1fr}.lab-bottom .text-link{grid-column:1/-1}.about-section{padding:70px 8%;grid-template-columns:.25fr 1fr}.footer{padding-left:6%;padding-right:6%}}
+@media(max-width:640px){.topline{padding:0 5%;font-size:7px}.topline span:last-child{display:none}.header{height:72px;padding:0 5%}.menu-toggle{display:block}.nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--paper);padding:22px 6% 28px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:22px}.nav-open{display:flex}.nav .nav-support{margin-top:4px}.hero{padding:55px 6% 45px}.hero h1{font-size:clamp(46px,13vw,70px)}.hero-dek{font-size:14px}.hero-actions{align-items:flex-start;flex-direction:column;gap:20px}.hero-foot{margin-top:45px;font-size:7px}.hero-foot span:last-child{display:none}.hero-image{height:350px}.side-note{right:-14px;font-size:7px}.ticker{padding:12px 0}.ticker-track span{font-size:9px}.section{padding:70px 6%}.section-top,.lab-head{display:block}.section-intro,.lab-head>p{margin-top:25px}.section h2,.art-copy h2,.studio-copy h2,.lab-head h2{font-size:50px}.filter-row{margin-top:40px;display:block}.filters{margin-top:12px;gap:12px;flex-wrap:wrap}.filters button{font-size:8px}.story-grid{grid-template-columns:1fr;gap:38px}.story-image{height:245px}.story-card p{min-height:0}.archive-link{align-items:flex-start;gap:18px;flex-direction:column}.art-visual{padding:55px 9%}.art-poster{width:100%}.art-copy{padding:60px 7% 70px}.tape-grid{grid-template-columns:1fr;gap:45px;margin-top:45px}.cassette{max-width:460px;margin:auto;width:100%}.tape-card-foot{max-width:460px;margin:20px auto 0}.tape-note{margin-top:45px;line-height:1.6}.studio-section{padding:65px 6%}.studio-photo{height:300px}.studio-copy h2{font-size:46px}.product-feature{grid-template-columns:1fr}.product-art{min-height:280px}.product-copy{padding:40px 7%}.lab-bottom{grid-template-columns:1fr;gap:20px;margin-top:50px}.lab-bottom .text-link{grid-column:auto}.about-section{grid-template-columns:1fr;gap:20px;padding:60px 7%}.about-mark{font-size:55px}.support-section{padding:75px 7%}.support-inner h2{font-size:62px}.support-inner p{font-size:14px}.support-actions{align-items:flex-start;flex-direction:column}.support-foot{margin-top:55px;gap:15px;flex-direction:column}.newsletter-section{grid-template-columns:1fr;gap:25px}.footer{grid-template-columns:1fr 1fr;gap:25px;padding:30px 6% 18px}.footer-center{grid-column:1/-1;grid-row:2;text-align:left}.footer-links{flex-direction:column;align-items:flex-end;gap:10px}.copyright{font-size:7px}}
+`;
 export default App;
